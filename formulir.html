@@ -1,0 +1,314 @@
+<?php
+define("HANYA_FUNGSI", true);
+require_once "layout/header.php";          // fungsi avatar/header
+// Nilai awal, supaya tidak ada "Undefined variable" walau berkas proses belum ditemukan
+$pesan_sukses = ""; $pesan_error = ""; $email_baru = "";
+$f = ["nama" => "", "email" => "", "hp" => "", "lahir" => ""];
+$berkas_proses = null;
+foreach ([__DIR__ . "/service/proses_daftar.php", __DIR__ . "/proses_daftar.php"] as $kandidat) {
+    if (is_file($kandidat)) { $berkas_proses = $kandidat; break; }
+}
+if ($berkas_proses !== null) {
+    include $berkas_proses;                 // proses pendaftaran (POST)
+} elseif ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $pesan_error = "Berkas proses_daftar.php tidak ditemukan. Letakkan di folder service/.";
+}
+?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran Anggota - PUJANGGA</title>
+    <link rel="stylesheet" href="style.css?v=<?= @filemtime(__DIR__ . '/style.css') ?>">
+    <script src="tema.js?v=<?= @filemtime(__DIR__ . '/tema.js') ?>"></script>
+    <?= avatar_css() ?>
+</head>
+<body>
+    <a href="#konten" class="skip-link">Lewati ke konten utama</a>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="index.html" class="brand">
+            <div class="logo"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
+            <div class="brand-text">
+                <h1>PUJANGGA</h1>
+                <p>Pustaka Jawa Tengah Gumelar</p>
+            </div>
+        </a>
+        <div class="header-tools">
+            <form class="header-search" action="katalog.html" role="search" aria-label="Pencarian koleksi">
+                <input type="search" id="kataKunci" name="q" placeholder="Cari judul, pengarang atau kata kunci..." aria-label="Cari koleksi">
+                <button type="submit">Cari</button>
+            </form>
+            <div class="header-lang">
+                <select id="pilihBahasa" aria-label="Pilih bahasa / negara" onchange="ubahBahasa(this.value)">
+                    <option value="id" lang="id">Indonesia</option>
+                    <option value="en" lang="en">English (Inggris)</option>
+                    <option value="nl" lang="nl">Nederlands (Belanda)</option>
+                    <option value="ja" lang="ja">日本語 (Jepang)</option>
+                    <option value="ko" lang="ko">한국어 (Korea)</option>
+                    <option value="zh-CN" lang="zh-CN">中文 (Tiongkok)</option>
+                    <option value="ar" lang="ar">العربية (Arab)</option>
+                    <option value="fr" lang="fr">Français (Prancis)</option>
+                    <option value="de" lang="de">Deutsch (Jerman)</option>
+                </select>
+            </div>
+            <?= avatar_html() ?>
+        </div>
+    </header>
+
+    <!-- NAVIGASI UTAMA -->
+    <nav class="navbar" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="index.html#tentang">Tentang Kami</a>
+        <a href="index.html#layanan">Layanan</a>
+        <a href="katalog.html">Katalog</a>
+        <a href="formulir.html" class="active" aria-current="page">Pendaftaran</a>
+        <a href="validasi.php">Akses Koleksi</a>
+        <a href="index.html#testimoni">Testimoni</a>
+        <?php if (isset($_SESSION['is_login'])): ?>
+        <a href="katalog.php">Data Koleksi</a>
+        <?php if (adalah_admin()): ?>
+        <a href="tambah_koleksi.php">Tambah Koleksi</a>
+        <?php endif; ?>
+        <a href="logout.php" class="nav-aksi">Logout</a>
+        <?php else: ?>
+        <a href="login.php" class="nav-aksi">Login</a>
+        <?php endif; ?>
+    </nav>
+
+    <main id="konten">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Beranda</a> › <span aria-current="page">Pendaftaran Anggota</span>
+        </nav>
+
+        <section class="form-halaman" aria-labelledby="judulForm">
+            <div class="collection-heading">
+                <p class="section-label">Layanan</p>
+                <h2 id="judulForm">Formulir Pendaftaran Anggota Baru</h2>
+                <p>Isi data berikut untuk menjadi anggota Perpustakaan. Tanda <span class="wajib">*</span> berarti wajib diisi.</p>
+            </div>
+
+            <div class="form-kartu">
+                <p class="form-sukses" id="pesanSukses" role="status" aria-live="polite" tabindex="-1" <?= $pesan_sukses !== "" ? "" : "hidden" ?>><?= htmlspecialchars($pesan_sukses) ?>
+                    <?php if ($email_baru !== ""): ?>
+                    <a href="validasi.php?email=<?= urlencode($email_baru) ?>">Periksa status akses koleksi &rarr;</a>
+                    <?php endif; ?></p>
+                <?php if ($pesan_error !== ""): ?>
+                <p class="form-sukses" role="alert" style="background:#F8E9DF; color:#7A2F12; border-left:4px solid #A9472E;"><?= htmlspecialchars($pesan_error) ?></p>
+                <?php endif; ?>
+
+                <form action="formulir.html" method="POST" id="formDaftar">
+
+                    <!-- DATA DIRI -->
+                    <fieldset class="form-bagian">
+                        <legend>Data Diri</legend>
+
+                        <div class="form-baris">
+                            <!-- Text box -->
+                            <div class="form-grup">
+                                <label for="nama">Nama Lengkap <span class="wajib" aria-hidden="true">*</span></label>
+                                <input type="text" id="nama" name="nama" value="<?= htmlspecialchars($f['nama']) ?>" required minlength="3" maxlength="60"
+                                       pattern="[A-Za-z .'\-]{3,60}" placeholder="Contoh: Budi Santoso"
+                                       autocomplete="name" aria-describedby="bantuNama"
+                                       title="Gunakan huruf, spasi, titik, apostrof, atau tanda hubung (3 sampai 60 karakter)">
+                                <small class="bantuan" id="bantuNama">Hanya huruf, spasi, titik, apostrof, dan tanda hubung.</small>
+                            </div>
+                            <!-- Format-specific text box: email -->
+                            <div class="form-grup">
+                                <label for="email">Email <span class="wajib" aria-hidden="true">*</span></label>
+                                <input type="email" id="email" name="email" value="<?= htmlspecialchars($f['email']) ?>" required placeholder="nama@contoh.com"
+                                       autocomplete="email" aria-describedby="bantuEmail">
+                                <small class="bantuan" id="bantuEmail">Format: nama@contoh.com</small>
+                            </div>
+                        </div>
+
+                        <div class="form-baris">
+                            <!-- Format-specific text box: tel -->
+                            <div class="form-grup">
+                                <label for="hp">Nomor HP <span class="wajib" aria-hidden="true">*</span></label>
+                                <input type="tel" id="hp" name="hp" value="<?= htmlspecialchars($f['hp']) ?>" required pattern="08[0-9]{8,11}" maxlength="13"
+                                       placeholder="081234567890" autocomplete="tel" aria-describedby="bantuHp"
+                                       title="Nomor HP diawali 08 dan terdiri dari 10 sampai 13 digit">
+                                <small class="bantuan" id="bantuHp">Diawali 08, 10 sampai 13 digit.</small>
+                            </div>
+                            <!-- Format-specific text box: date -->
+                            <div class="form-grup">
+                                <label for="lahir">Tanggal Lahir <span class="wajib" aria-hidden="true">*</span></label>
+                                <input type="date" id="lahir" name="lahir" value="<?= htmlspecialchars($f['lahir']) ?>" required min="1920-01-01" max="<?= date('Y-m-d') ?>"
+                                       autocomplete="bday" aria-describedby="bantuLahir">
+                                <small class="bantuan" id="bantuLahir">Pilih tanggal dari kalender.</small>
+                            </div>
+                        </div>
+
+                        <div class="form-baris">
+                            <!-- Drop-down list -->
+                            <div class="form-grup">
+                                <label for="wilayah">Asal Provinsi <span class="wajib" aria-hidden="true">*</span></label>
+                                <select id="wilayah" name="wilayah" required>
+                                    <option value="" selected disabled>-- Pilih provinsi --</option>
+                                    <option value="aceh">Aceh</option>
+                                    <option value="bali">Bali</option>
+                                    <option value="banten">Banten</option>
+                                    <option value="bengkulu">Bengkulu</option>
+                                    <option value="di-yogyakarta">DI Yogyakarta</option>
+                                    <option value="dki-jakarta">DKI Jakarta</option>
+                                    <option value="gorontalo">Gorontalo</option>
+                                    <option value="jambi">Jambi</option>
+                                    <option value="jawa-barat">Jawa Barat</option>
+                                    <option value="jawa-tengah">Jawa Tengah</option>
+                                    <option value="jawa-timur">Jawa Timur</option>
+                                    <option value="kalimantan-barat">Kalimantan Barat</option>
+                                    <option value="kalimantan-selatan">Kalimantan Selatan</option>
+                                    <option value="kalimantan-tengah">Kalimantan Tengah</option>
+                                    <option value="kalimantan-timur">Kalimantan Timur</option>
+                                    <option value="kalimantan-utara">Kalimantan Utara</option>
+                                    <option value="kepulauan-bangka-belitung">Kepulauan Bangka Belitung</option>
+                                    <option value="kepulauan-riau">Kepulauan Riau</option>
+                                    <option value="lampung">Lampung</option>
+                                    <option value="maluku">Maluku</option>
+                                    <option value="maluku-utara">Maluku Utara</option>
+                                    <option value="nusa-tenggara-barat">Nusa Tenggara Barat</option>
+                                    <option value="nusa-tenggara-timur">Nusa Tenggara Timur</option>
+                                    <option value="papua">Papua</option>
+                                    <option value="papua-barat">Papua Barat</option>
+                                    <option value="papua-barat-daya">Papua Barat Daya</option>
+                                    <option value="papua-pegunungan">Papua Pegunungan</option>
+                                    <option value="papua-selatan">Papua Selatan</option>
+                                    <option value="papua-tengah">Papua Tengah</option>
+                                    <option value="riau">Riau</option>
+                                    <option value="sulawesi-barat">Sulawesi Barat</option>
+                                    <option value="sulawesi-selatan">Sulawesi Selatan</option>
+                                    <option value="sulawesi-tengah">Sulawesi Tengah</option>
+                                    <option value="sulawesi-tenggara">Sulawesi Tenggara</option>
+                                    <option value="sulawesi-utara">Sulawesi Utara</option>
+                                    <option value="sumatera-barat">Sumatera Barat</option>
+                                    <option value="sumatera-selatan">Sumatera Selatan</option>
+                                    <option value="sumatera-utara">Sumatera Utara</option>
+                                    <option value="luar-indonesia">Luar Indonesia</option>
+                                </select>
+                            </div>
+<!-- Drop-down list -->
+                            <div class="form-grup">
+                                <label for="keperluan">Keperluan Utama <span class="wajib" aria-hidden="true">*</span></label>
+                                <select id="keperluan" name="keperluan" required>
+                                    <option value="" selected disabled>-- Pilih keperluan --</option>
+                                    <option value="tugas">Tugas kuliah / sekolah</option>
+                                    <option value="penelitian">Penelitian</option>
+                                    <option value="belajar">Belajar mandiri</option>
+                                    <option value="lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- DATA KEANGGOTAAN -->
+                    <fieldset class="form-bagian">
+                        <legend>Data Keanggotaan</legend>
+
+                        <!-- Radio button: mutually exclusive -->
+                        <fieldset class="form-grup kelompok">
+                            <legend>Kategori Anggota <span class="wajib" aria-hidden="true">*</span></legend>
+                            <div class="opsi">
+                                <label><input type="radio" name="kategori" value="pelajar" required><span>Pelajar / Mahasiswa</span></label>
+                                <label><input type="radio" name="kategori" value="peneliti"><span>Peneliti / Akademisi</span></label>
+                                <label><input type="radio" name="kategori" value="umum"><span>Umum</span></label>
+                            </div>
+                        </fieldset>
+
+                        <!-- Check box: boleh lebih dari satu -->
+                        <fieldset class="form-grup kelompok">
+                            <legend>Minat Kategori Koleksi <small>(boleh pilih lebih dari satu)</small></legend>
+                            <div class="opsi">
+                                <label><input type="checkbox" name="minat[]" value="buku-langka"><span>Buku Langka</span></label>
+                                <label><input type="checkbox" name="minat[]" value="naskah-kuno"><span>Naskah Kuno</span></label>
+                                <label><input type="checkbox" name="minat[]" value="surat-kabar"><span>Surat Kabar</span></label>
+                                <label><input type="checkbox" name="minat[]" value="arsip-sejarah"><span>Arsip Sejarah</span></label>
+                            </div>
+                        </fieldset>
+
+                        <div class="form-grup">
+                            <label for="catatan">Catatan (opsional)</label>
+                            <textarea id="catatan" name="catatan" rows="3" maxlength="200" placeholder="Misalnya: kebutuhan akses screen reader" aria-describedby="bantuCatatan"></textarea>
+                            <small class="bantuan" id="bantuCatatan">Maksimal 200 karakter.</small>
+                        </div>
+                    </fieldset>
+
+                    <!-- Check box: persetujuan wajib -->
+                    <div class="form-grup">
+                        <label class="setuju">
+                            <input type="checkbox" id="setuju" name="setuju" value="ya" required>
+                            <span>Saya menyatakan data di atas benar dan setuju dengan ketentuan layanan Perpustakaan. <span class="wajib" aria-hidden="true">*</span></span>
+                        </label>
+                    </div>
+
+                    <!-- Command button -->
+                    <button type="submit" class="tombol-kirim">Daftar Sekarang</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="footer">
+        <div class="footer-brand">
+            <div class="footer-logo"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
+            <div>
+                <h2>PUJANGGA</h2>
+                <p>Pustaka Jawa Tengah Gumelar</p>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>NAVIGASI</h3>
+            <a href="index.html">Beranda</a>
+            <a href="index.html#tentang">Tentang Kami</a>
+            <a href="index.html#layanan">Layanan</a>
+            <a href="katalog.html">Katalog</a>
+            <a href="formulir.html">Pendaftaran</a>
+        </div>
+        <div class="footer-column">
+            <h3>KONTAK</h3>
+            <a href="https://wa.me/message/7VN3V4EQU7E5D1" target="_blank" rel="noopener" class="phone-link" aria-label="Hubungi kami lewat WhatsApp, 0852 2902 8592 (tab baru)">0852 2902 8592</a>
+        </div>
+        <div class="footer-column footer-location">
+            <h3>LOKASI</h3>
+            <div class="location-card">
+                <div class="location-map">
+                    <iframe src="https://www.google.com/maps?q=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah&output=embed" title="Peta lokasi Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah" target="_blank" rel="noopener" class="maps-link">Buka di Maps (tab baru) ↗</a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>HAK CIPTA</h3>
+            <p>© 2026 Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah.</p>
+        </div>
+    </footer>
+
+    <!-- TERJEMAH (Google Translate) -->
+    <div id="google_translate_element" class="gt-hidden"></div>
+    <script>
+        // Pilihan bahasa (Google Translate)
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({pageLanguage: "id", autoDisplay: false}, "google_translate_element");
+        }
+        function ubahBahasa(kode) {
+            var combo = document.querySelector(".goog-te-combo");
+            if (!combo) { return; }
+            combo.value = (kode === "id") ? "" : kode;
+            combo.dispatchEvent(new Event("change"));
+        }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        // Validasi email: wajib ada @ dan domain bertitik (pesan berbahasa Indonesia)
+        var em = document.getElementById("email");
+        em.addEventListener("input", function () {
+            var ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value);
+            em.setCustomValidity(ok || em.value === "" ? "" : "Email harus memakai tanda @ dan domain, contoh: nama@contoh.com");
+        });
+    </script>
+</body>
+</html>

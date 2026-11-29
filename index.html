@@ -1,0 +1,353 @@
+<?php define("HANYA_FUNGSI", true); require_once "layout/header.php"; ?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda - PUJANGGA</title>
+    <link rel="stylesheet" href="style.css?v=<?= @filemtime(__DIR__ . '/style.css') ?>">
+    <script src="tema.js?v=<?= @filemtime(__DIR__ . '/tema.js') ?>"></script>
+    <style>
+        /* Koleksi Unggulan: 2 x 2, kartu lebar (foto kiri, teks kanan) */
+        .collection-grid.collection-grid--lebar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+        .collection-grid--lebar .collection-card { flex-direction: row; gap: 14px; padding: 12px; }
+        .collection-grid--lebar .collection-photo { flex: 0 0 46%; height: auto; min-height: 180px; margin-bottom: 0; }
+        .collection-grid--lebar .collection-info { justify-content: center; }
+        @media (max-width: 640px) {
+            .collection-grid.collection-grid--lebar { grid-template-columns: 1fr; }
+            .collection-grid--lebar .collection-photo { min-height: 160px; }
+        }
+    </style>
+    <?= avatar_css() ?>
+</head>
+<body>
+    <a href="#konten" class="skip-link">Lewati ke konten utama</a>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="index.html" class="brand">
+            <div class="logo"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
+            <div class="brand-text">
+                <h1>PUJANGGA</h1>
+                <p>Pustaka Jawa Tengah Gumelar</p>
+            </div>
+        </a>
+        <div class="header-tools">
+            <form class="header-search" action="katalog.html" role="search" aria-label="Pencarian koleksi">
+                <input type="search" id="kataKunci" name="q" placeholder="Cari judul, pengarang atau kata kunci..." aria-label="Cari koleksi">
+                <button type="submit">Cari</button>
+            </form>
+            <div class="header-lang">
+                <select id="pilihBahasa" aria-label="Pilih bahasa / negara" onchange="ubahBahasa(this.value)">
+                    <option value="id" lang="id">Indonesia</option>
+                    <option value="en" lang="en">English (Inggris)</option>
+                    <option value="nl" lang="nl">Nederlands (Belanda)</option>
+                    <option value="ja" lang="ja">日本語 (Jepang)</option>
+                    <option value="ko" lang="ko">한국어 (Korea)</option>
+                    <option value="zh-CN" lang="zh-CN">中文 (Tiongkok)</option>
+                    <option value="ar" lang="ar">العربية (Arab)</option>
+                    <option value="fr" lang="fr">Français (Prancis)</option>
+                    <option value="de" lang="de">Deutsch (Jerman)</option>
+                </select>
+            </div>
+            <?= avatar_html() ?>
+        </div>
+    </header>
+
+    <!-- NAVIGASI UTAMA -->
+    <nav class="navbar" aria-label="Navigasi utama">
+        <a href="index.html" class="active" aria-current="page">Beranda</a>
+        <a href="index.html#tentang">Tentang Kami</a>
+        <a href="index.html#layanan">Layanan</a>
+        <a href="katalog.html">Katalog</a>
+        <a href="formulir.html">Pendaftaran</a>
+        <a href="validasi.php">Akses Koleksi</a>
+        <a href="index.html#testimoni">Testimoni</a>
+        <?php if (isset($_SESSION['is_login'])): ?>
+        <a href="katalog.php">Data Koleksi</a>
+        <?php if (adalah_admin()): ?>
+        <a href="tambah_koleksi.php">Tambah Koleksi</a>
+        <?php endif; ?>
+        <a href="logout.php" class="nav-aksi">Logout</a>
+        <?php else: ?>
+        <a href="login.php" class="nav-aksi">Login</a>
+        <?php endif; ?>
+    </nav>
+
+    <main id="konten">
+
+        <!-- HERO -->
+        <section class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">Repository Digital Pustaka Jawa Tengah Gumelar</p>
+                <h2>Naskah kuno,<br>hidup kembali di layar</h2>
+                <p class="hero-description">Menjelajahi warisan pengetahuan dan budaya Jawa Tengah melalui koleksi digital</p>
+                <p class="hero-description">Temukan naskah kuno, arsip, dan berbagai koleksi langka dalam satu portal digital</p>
+                <div class="hero-buttons">
+                    <a href="katalog.html">Katalog</a>
+                    <a href="formulir.html">Pendaftaran</a>
+                    <a href="#layanan">Layanan</a>
+                    <a href="#tentang">Tentang Kami</a>
+                </div>
+            </div>
+            <button type="button" class="hero-image" id="heroImage" aria-pressed="false" aria-label="Perbesar gambar naskah kuno">
+                <img src="naskah kuno.jpg" alt="Lembaran naskah kuno Jawa Tengah">
+            </button>
+        </section>
+
+        <!-- TENTANG KAMI -->
+        <section class="about" id="tentang" aria-labelledby="judulTentang">
+            <div class="about-image"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
+            <div class="about-content">
+                <p class="section-label">Tentang Kami</p>
+                <h2 id="judulTentang">Menjaga warisan aksara, membuka akses bagi semua</h2>
+                <p>PUJANGGA adalah portal pustaka digital milik Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah, yang didedikasikan untuk melestarikan dan membuka akses publik terhadap naskah kuno, arsip, dan koleksi langka dari seluruh penjuru Jawa Tengah.</p>
+                <p>Setiap koleksi dapat ditelusuri melalui informasi tahun, bahasa, kondisi fisik, dan jenis media.</p>
+                <a href="katalog.html" class="text-link">Jelajahi katalog koleksi</a>
+            </div>
+        </section>
+
+        <!-- LAYANAN -->
+        <section class="services" id="layanan" aria-labelledby="judulLayanan">
+            <div class="section-title">
+                <h2 id="judulLayanan">Layanan Perpustakaan</h2>
+                <span>Akses cepat koleksi dan layanan</span>
+            </div>
+            <div class="service-grid">
+            <a href="#tentang" class="service-card">
+                <div class="service-icon"><span aria-hidden="true">✦</span></div>
+                <h3>Tentang PUJANGGA</h3>
+                <p>Profil portal</p>
+            </a>
+            <a href="katalog.html?kategori=naskah-kuno&media=digital" class="service-card">
+                <div class="service-icon"><span aria-hidden="true">▤</span></div>
+                <h3>Referensi Naskah</h3>
+                <p>Naskah kuno digital</p>
+            </a>
+            <a href="detail.html?id=2" class="service-card">
+                <div class="service-icon"><span aria-hidden="true">✎</span></div>
+                <h3>Koleksi Naskah Kuno</h3>
+                <p>Lihat metadata naskah</p>
+            </a>
+            <a href="katalog.html" class="service-card">
+                <div class="service-icon"><span aria-hidden="true">▦</span></div>
+                <h3>Semua Koleksi</h3>
+                <p>Jelajahi katalog</p>
+            </a>
+            <a href="#footer" class="service-card">
+                <div class="service-icon"><span aria-hidden="true">☎</span></div>
+                <h3>Kontak &amp; Lokasi</h3>
+                <p>Hubungi dan kunjungi kami</p>
+            </a>
+            <a href="#testimoni" class="service-card">
+                <div class="service-icon"><span aria-hidden="true">◆</span></div>
+                <h3>Testimoni</h3>
+                <p>Tanggapan pengguna</p>
+            </a>
+            </div>
+        </section>
+
+        <!-- KOLEKSI UNGGULAN -->
+        <section class="catalog-section" id="koleksi">
+            <!-- FILTER KOLEKSI -->
+            <aside class="sidebar" aria-label="Filter koleksi">
+                <form action="katalog.html" id="formFilter">
+                    <div class="sidebar-heading"><span>FILTER</span><h2>Filter Koleksi</h2></div>
+
+                    <fieldset class="filter-group">
+                        <legend>Kategori</legend>
+                        <label><input type="checkbox" name="kategori" value="buku-langka"><span>Buku Langka</span></label>
+                        <label><input type="checkbox" name="kategori" value="naskah-kuno"><span>Naskah Kuno</span></label>
+                        <label><input type="checkbox" name="kategori" value="surat-kabar"><span>Surat Kabar</span></label>
+                        <label><input type="checkbox" name="kategori" value="arsip-sejarah"><span>Arsip Sejarah</span></label>
+                    </fieldset>
+
+                    <div class="filter-group">
+                        <h3><label for="fEra">Era</label></h3>
+                        <select class="filter-select" id="fEra" name="era">
+                            <option value="">Semua Era</option>
+                            <option value="18">Abad ke-18</option>
+                            <option value="19">Abad ke-19</option>
+                            <option value="20">Abad ke-20</option>
+                        </select>
+                        <p class="filter-note">Atau rentang tahun:</p>
+                        <div class="year-range">
+                            <input type="number" id="fDari" name="dari" placeholder="Dari" min="1500" max="2026" aria-label="Tahun awal">
+                            <span aria-hidden="true">-</span>
+                            <input type="number" id="fSampai" name="sampai" placeholder="Sampai" min="1500" max="2026" aria-label="Tahun akhir">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3><label for="fLokasi">Lokasi (Asal Wilayah)</label></h3>
+                        <select class="filter-select" id="fLokasi" name="lokasi">
+                            <option value="">Semua Lokasi</option>
+                            <option value="semarang">Semarang</option>
+                            <option value="surakarta">Surakarta</option>
+                            <option value="magelang">Magelang</option>
+                            <option value="kudus">Kudus</option>
+                        </select>
+                    </div>
+
+                    <fieldset class="filter-group">
+                        <legend>Jenis Media</legend>
+                        <label><input type="checkbox" name="media" value="digital"><span>Digital</span></label>
+                        <label><input type="checkbox" name="media" value="cetak"><span>Cetak</span></label>
+                    </fieldset>
+
+                    <button type="submit" class="apply-button">Terapkan Filter</button>
+                    <button type="button" class="reset-button" id="resetFilter">Reset Filter</button>
+                </form>
+            </aside>
+
+            <div class="collection-area">
+                <div class="collection-heading">
+                    <p class="section-label">Koleksi</p>
+                    <h2>Koleksi Unggulan</h2>
+                </div>
+                <div class="collection-grid collection-grid--lebar">
+                    <article class="collection-card" data-kategori="buku-langka" data-era="19" data-tahun="1880" data-lokasi="semarang" data-media="cetak digital" data-cari="Buku Langka Buku langka dan bersejarah. anonim sejarah budaya jawa tengah">
+                        <div class="collection-photo"><img src="buku lama.jpg" alt="Buku Langka"></div>
+                        <div class="collection-info">
+                            <h3>Buku Langka</h3>
+                            <p class="collection-description">Buku langka dan bersejarah</p>
+                            <p class="badge badge-digital">✔ Tersedia Digital</p>
+                            <div class="collection-bottom">
+                                <a href="detail.html?id=1" class="collection-button" aria-label="Lihat metadata Buku Langka">Lihat Metadata <span aria-hidden="true">→</span></a>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="collection-card" data-kategori="naskah-kuno" data-era="18" data-tahun="1790" data-lokasi="surakarta" data-media="digital" data-cari="Naskah Kuno Naskah kuno dari berbagai wilayah. anonim sejarah budaya jawa tengah">
+                        <div class="collection-photo"><img src="naskah kuno.jpg" alt="Naskah Kuno"></div>
+                        <div class="collection-info">
+                            <h3>Naskah Kuno</h3>
+                            <p class="collection-description">Naskah kuno dari berbagai wilayah</p>
+                            <p class="badge badge-digital">✔ Tersedia Digital</p>
+                            <div class="collection-bottom">
+                                <a href="detail.html?id=2" class="collection-button" aria-label="Lihat metadata Naskah Kuno">Lihat Metadata <span aria-hidden="true">→</span></a>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="collection-card" data-kategori="surat-kabar" data-era="20" data-tahun="1935" data-lokasi="semarang" data-media="cetak digital" data-cari="Surat Kabar Lama Surat kabar bersejarah. anonim sejarah budaya jawa tengah">
+                        <div class="collection-photo"><img src="surat kabar lama.jpg" alt="Surat Kabar Lama"></div>
+                        <div class="collection-info">
+                            <h3>Surat Kabar Lama</h3>
+                            <p class="collection-description">Surat kabar bersejarah</p>
+                            <p class="badge badge-digital">✔ Tersedia Digital</p>
+                            <div class="collection-bottom">
+                                <a href="detail.html?id=3" class="collection-button" aria-label="Lihat metadata Surat Kabar Lama">Lihat Metadata <span aria-hidden="true">→</span></a>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="collection-card" data-kategori="arsip-sejarah" data-era="20" data-tahun="1950" data-lokasi="magelang" data-media="digital" data-cari="Arsip Sejarah Arsip dan dokumen bersejarah. anonim sejarah budaya jawa tengah">
+                        <div class="collection-photo"><img src="arsip sejarah.jpg" alt="Arsip Sejarah"></div>
+                        <div class="collection-info">
+                            <h3>Arsip Sejarah</h3>
+                            <p class="collection-description">Arsip dan dokumen bersejarah</p>
+                            <p class="badge badge-digital">✔ Tersedia Digital</p>
+                            <div class="collection-bottom">
+                                <a href="detail.html?id=4" class="collection-button" aria-label="Lihat metadata Arsip Sejarah">Lihat Metadata <span aria-hidden="true">→</span></a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+                <a href="katalog.html" class="all-collection">Lihat Semua Koleksi</a>
+            </div>
+        </section>
+
+        <!-- TESTIMONI -->
+        <section class="testimonials" id="testimoni" aria-labelledby="judulTesti">
+            <div class="testimonial-heading">
+                <h2 id="judulTesti">Testimoni</h2>
+                <div class="testimonial-nav">
+                    <button type="button" id="testiPrev" aria-label="Testimoni sebelumnya">‹</button>
+                    <button type="button" id="testiNext" aria-label="Testimoni berikutnya">›</button>
+                </div>
+            </div>
+            <div class="testimonial-grid" id="testiTrack">
+            <article class="testimonial-card"><p>"PUJANGGA membantu saya menemukan informasi naskah kuno dengan lebih mudah."</p><span class="testimonial-name">- Mahasiswa Sejarah</span></article>
+            <article class="testimonial-card"><p>"Koleksi digital membantu proses pembelajaran dan penelitian."</p><span class="testimonial-name">- Guru Sejarah</span></article>
+            <article class="testimonial-card"><p>"Informasi koleksi menjadi lebih mudah diakses melalui portal digital."</p><span class="testimonial-name">- Peneliti Budaya</span></article>
+            <article class="testimonial-card"><p>"Metadata tiap koleksi lengkap sehingga memudahkan saya menyusun referensi."</p><span class="testimonial-name">- Mahasiswa Sastra</span></article>
+            <article class="testimonial-card"><p>"Tampilan katalognya rapi dan mudah dipahami oleh pengguna baru."</p><span class="testimonial-name">- Pustakawan</span></article>
+            <article class="testimonial-card"><p>"Saya bisa menelusuri arsip Jawa Tengah tanpa harus datang langsung."</p><span class="testimonial-name">- Pemerhati Sejarah</span></article>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="footer">
+        <div class="footer-brand">
+            <div class="footer-logo"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
+            <div>
+                <h2>PUJANGGA</h2>
+                <p>Pustaka Jawa Tengah Gumelar</p>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>NAVIGASI</h3>
+            <a href="index.html">Beranda</a>
+            <a href="index.html#tentang">Tentang Kami</a>
+            <a href="index.html#layanan">Layanan</a>
+            <a href="katalog.html">Katalog</a>
+        </div>
+        <div class="footer-column">
+            <h3>KONTAK</h3>
+            <a href="https://wa.me/message/7VN3V4EQU7E5D1" target="_blank" rel="noopener" class="phone-link" aria-label="Hubungi kami lewat WhatsApp, 0852 2902 8592 (tab baru)">0852 2902 8592</a>
+        </div>
+        <div class="footer-column footer-location">
+            <h3>LOKASI</h3>
+            <div class="location-card">
+                <div class="location-map">
+                    <iframe src="https://www.google.com/maps?q=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah&output=embed" title="Peta lokasi Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah" target="_blank" rel="noopener" class="maps-link">Buka di Maps (tab baru) ↗</a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>HAK CIPTA</h3>
+            <p>© 2026 Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah.</p>
+        </div>
+    </footer>
+
+    <!-- TERJEMAH (Google Translate) -->
+    <div id="google_translate_element" class="gt-hidden"></div>
+    <script>
+        // Pilihan bahasa (Google Translate)
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({pageLanguage: "id", autoDisplay: false}, "google_translate_element");
+        }
+        function ubahBahasa(kode) {
+            var combo = document.querySelector(".goog-te-combo");
+            if (!combo) { return; }
+            combo.value = (kode === "id") ? "" : kode;
+            combo.dispatchEvent(new Event("change"));
+        }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        // Geser testimoni
+        var track = document.getElementById("testiTrack");
+        document.getElementById("testiNext").addEventListener("click", function () {
+            track.scrollBy({left: track.clientWidth, behavior: "smooth"});
+        });
+        document.getElementById("testiPrev").addEventListener("click", function () {
+            track.scrollBy({left: -track.clientWidth, behavior: "smooth"});
+        });
+
+        // Gambar hero: nonjol saat diklik
+        var heroImage = document.getElementById("heroImage");
+        heroImage.addEventListener("click", function () {
+            var aktif = heroImage.classList.toggle("nonjol");
+            heroImage.setAttribute("aria-pressed", aktif);
+            heroImage.setAttribute("aria-label", aktif ? "Kecilkan gambar naskah kuno" : "Perbesar gambar naskah kuno");
+        });
+
+        // Reset filter
+        document.getElementById("resetFilter").addEventListener("click", function () {
+            document.getElementById("formFilter").reset();
+        });
+    </script>
+</body>
+</html>

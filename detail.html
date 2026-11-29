@@ -1,0 +1,269 @@
+<?php define("HANYA_FUNGSI", true); require_once "layout/header.php"; ?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Koleksi - PUJANGGA</title>
+    <link rel="stylesheet" href="style.css?v=<?= @filemtime(__DIR__ . '/style.css') ?>">
+    <script src="tema.js?v=<?= @filemtime(__DIR__ . '/tema.js') ?>"></script>
+    <?= avatar_css() ?>
+</head>
+<body>
+    <a href="#konten" class="skip-link">Lewati ke konten utama</a>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="index.html" class="brand">
+            <div class="logo"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
+            <div class="brand-text">
+                <h1>PUJANGGA</h1>
+                <p>Pustaka Jawa Tengah Gumelar</p>
+            </div>
+        </a>
+        <div class="header-tools">
+            <form class="header-search" action="katalog.html" role="search" aria-label="Pencarian koleksi">
+                <input type="search" id="kataKunci" name="q" placeholder="Cari judul, pengarang atau kata kunci..." aria-label="Cari koleksi">
+                <button type="submit">Cari</button>
+            </form>
+            <div class="header-lang">
+                <select id="pilihBahasa" aria-label="Pilih bahasa / negara" onchange="ubahBahasa(this.value)">
+                    <option value="id" lang="id">Indonesia</option>
+                    <option value="en" lang="en">English (Inggris)</option>
+                    <option value="nl" lang="nl">Nederlands (Belanda)</option>
+                    <option value="ja" lang="ja">日本語 (Jepang)</option>
+                    <option value="ko" lang="ko">한국어 (Korea)</option>
+                    <option value="zh-CN" lang="zh-CN">中文 (Tiongkok)</option>
+                    <option value="ar" lang="ar">العربية (Arab)</option>
+                    <option value="fr" lang="fr">Français (Prancis)</option>
+                    <option value="de" lang="de">Deutsch (Jerman)</option>
+                </select>
+            </div>
+            <?= avatar_html() ?>
+        </div>
+    </header>
+
+    <!-- NAVIGASI UTAMA -->
+    <nav class="navbar" aria-label="Navigasi utama">
+        <a href="index.html">Beranda</a>
+        <a href="index.html#tentang">Tentang Kami</a>
+        <a href="index.html#layanan">Layanan</a>
+        <a href="katalog.html">Katalog</a>
+        <a href="formulir.html">Pendaftaran</a>
+        <a href="validasi.php">Akses Koleksi</a>
+        <a href="index.html#testimoni">Testimoni</a>
+        <?php if (isset($_SESSION['is_login'])): ?>
+        <a href="katalog.php">Data Koleksi</a>
+        <?php if (adalah_admin()): ?>
+        <a href="tambah_koleksi.php">Tambah Koleksi</a>
+        <?php endif; ?>
+        <a href="logout.php" class="nav-aksi">Logout</a>
+        <?php else: ?>
+        <a href="login.php" class="nav-aksi">Login</a>
+        <?php endif; ?>
+    </nav>
+
+    <main id="konten">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="index.html">Beranda</a> › <a href="katalog.html">Katalog</a> › <span id="crumb" aria-current="page">Detail</span>
+        </nav>
+
+        <div class="detail-layout">
+            <!-- FILTER KOLEKSI -->
+            <aside class="sidebar" aria-label="Filter koleksi">
+                <form action="katalog.html" id="formFilter">
+                    <div class="sidebar-heading"><span>FILTER</span><h2>Filter Koleksi</h2></div>
+
+                    <fieldset class="filter-group">
+                        <legend>Kategori</legend>
+                        <label><input type="checkbox" name="kategori" value="buku-langka"><span>Buku Langka</span></label>
+                        <label><input type="checkbox" name="kategori" value="naskah-kuno"><span>Naskah Kuno</span></label>
+                        <label><input type="checkbox" name="kategori" value="surat-kabar"><span>Surat Kabar</span></label>
+                        <label><input type="checkbox" name="kategori" value="arsip-sejarah"><span>Arsip Sejarah</span></label>
+                    </fieldset>
+
+                    <div class="filter-group">
+                        <h3><label for="fEra">Era</label></h3>
+                        <select class="filter-select" id="fEra" name="era">
+                            <option value="">Semua Era</option>
+                            <option value="18">Abad ke-18</option>
+                            <option value="19">Abad ke-19</option>
+                            <option value="20">Abad ke-20</option>
+                        </select>
+                        <p class="filter-note">Atau rentang tahun:</p>
+                        <div class="year-range">
+                            <input type="number" id="fDari" name="dari" placeholder="Dari" min="1500" max="2026" aria-label="Tahun awal">
+                            <span aria-hidden="true">-</span>
+                            <input type="number" id="fSampai" name="sampai" placeholder="Sampai" min="1500" max="2026" aria-label="Tahun akhir">
+                        </div>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3><label for="fLokasi">Lokasi (Asal Wilayah)</label></h3>
+                        <select class="filter-select" id="fLokasi" name="lokasi">
+                            <option value="">Semua Lokasi</option>
+                            <option value="semarang">Semarang</option>
+                            <option value="surakarta">Surakarta</option>
+                            <option value="magelang">Magelang</option>
+                            <option value="kudus">Kudus</option>
+                        </select>
+                    </div>
+
+                    <fieldset class="filter-group">
+                        <legend>Jenis Media</legend>
+                        <label><input type="checkbox" name="media" value="digital"><span>Digital</span></label>
+                        <label><input type="checkbox" name="media" value="cetak"><span>Cetak</span></label>
+                    </fieldset>
+
+                    <button type="submit" class="apply-button">Terapkan Filter</button>
+                    <button type="button" class="reset-button" id="resetFilter">Reset Filter</button>
+                </form>
+            </aside>
+
+            <!-- DETAIL KOLEKSI -->
+            <section class="detail" aria-labelledby="judul">
+                <div class="detail-media"><img id="foto" src="" alt=""></div>
+                <div class="detail-info">
+                    <p class="section-label" id="jenis"></p>
+                    <h2 id="judul"></h2>
+                    <p class="badge badge-digital" id="badgeAkses"></p>
+                    <table class="meta-table">
+                        <caption class="sr-only">Rincian metadata koleksi</caption>
+                        <tbody id="meta"></tbody>
+                    </table>
+                    <noscript><p>Aktifkan JavaScript untuk melihat metadata koleksi.</p></noscript>
+                    <div class="back-buttons">
+                        <a href="#" class="btn-akses" id="aksesDigital" hidden target="_blank" rel="noopener">Akses Koleksi Digital</a>
+                        <button type="button" class="btn-cite" id="salinSitasi">Salin Sitasi</button>
+                        <a href="katalog.html" class="btn-back">← Kembali ke Katalog</a>
+                        <a href="index.html" class="btn-home">Beranda</a>
+                    </div>
+                    <p class="cite-status" id="statusSitasi" role="status" aria-live="polite"></p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer" id="footer">
+        <div class="footer-brand">
+            <div class="footer-logo"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
+            <div>
+                <h2>PUJANGGA</h2>
+                <p>Pustaka Jawa Tengah Gumelar</p>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>NAVIGASI</h3>
+            <a href="index.html">Beranda</a>
+            <a href="index.html#tentang">Tentang Kami</a>
+            <a href="index.html#layanan">Layanan</a>
+            <a href="katalog.html">Katalog</a>
+            <a href="formulir.html">Pendaftaran</a>
+        </div>
+        <div class="footer-column">
+            <h3>KONTAK</h3>
+            <a href="https://wa.me/message/7VN3V4EQU7E5D1" target="_blank" rel="noopener" class="phone-link" aria-label="Hubungi kami lewat WhatsApp, 0852 2902 8592 (tab baru)">0852 2902 8592</a>
+        </div>
+        <div class="footer-column footer-location">
+            <h3>LOKASI</h3>
+            <div class="location-card">
+                <div class="location-map">
+                    <iframe src="https://www.google.com/maps?q=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah&output=embed" title="Peta lokasi Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <a href="https://www.google.com/maps/search/?api=1&query=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah" target="_blank" rel="noopener" class="maps-link">Buka di Maps (tab baru) ↗</a>
+            </div>
+        </div>
+        <div class="footer-column">
+            <h3>HAK CIPTA</h3>
+            <p>© 2026 Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah.</p>
+        </div>
+    </footer>
+
+    <!-- TERJEMAH (Google Translate) -->
+    <div id="google_translate_element" class="gt-hidden"></div>
+    <script>
+        // Pilihan bahasa (Google Translate)
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({pageLanguage: "id", autoDisplay: false}, "google_translate_element");
+        }
+        function ubahBahasa(kode) {
+            var combo = document.querySelector(".goog-te-combo");
+            if (!combo) { return; }
+            combo.value = (kode === "id") ? "" : kode;
+            combo.dispatchEvent(new Event("change"));
+        }
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        (function () {
+            var lokasiSimpan = "Dinas Kearsipan dan Perpustakaan Prov. Jawa Tengah";
+
+            // Data contoh: ganti dengan data asli koleksi
+            var data = {
+                1: {foto: "buku lama.jpg", jenis: "Buku Langka", judul: "Buku Langka", pengarang: "Anonim", tahun: 1880, era: "Abad ke-19", wilayah: "Semarang", kode: "BL-001", bahasa: "Jawa / Indonesia", kondisi: "Baik", media: "Cetak & Digital", digital: true, desk: "Buku langka dan bersejarah."},
+                2: {foto: "naskah kuno.jpg", jenis: "Naskah Kuno", judul: "Naskah Kuno", pengarang: "Anonim", tahun: 1790, era: "Abad ke-18", wilayah: "Surakarta", kode: "NK-001", bahasa: "Jawa Kuno", kondisi: "Rapuh", media: "Digital", digital: true, desk: "Naskah kuno dari wilayah Jawa Tengah."},
+                3: {foto: "surat kabar lama.jpg", jenis: "Surat Kabar", judul: "Surat Kabar Lama", pengarang: "Redaksi", tahun: 1935, era: "Abad ke-20", wilayah: "Semarang", kode: "SK-001", bahasa: "Indonesia / Belanda", kondisi: "Cukup", media: "Cetak & Digital", digital: true, desk: "Surat kabar bersejarah."},
+                4: {foto: "arsip sejarah.jpg", jenis: "Arsip Sejarah", judul: "Arsip Sejarah", pengarang: "Instansi pencipta", tahun: 1950, era: "Abad ke-20", wilayah: "Magelang", kode: "AS-001", bahasa: "Indonesia", kondisi: "Baik", media: "Digital", digital: true, desk: "Arsip dan dokumen bersejarah Jawa Tengah."}
+            };
+
+            var id = new URLSearchParams(location.search).get("id");
+            var d = data[id] || data[1];
+
+            // Judul, foto, dan breadcrumb
+            document.title = d.judul + " - PUJANGGA";
+            document.getElementById("foto").src = d.foto;
+            document.getElementById("foto").alt = "Foto koleksi " + d.judul;
+            document.getElementById("jenis").textContent = d.jenis;
+            document.getElementById("judul").textContent = d.judul;
+            document.getElementById("crumb").textContent = d.judul;
+
+            // Badge dan tombol akses digital
+            var badge = document.getElementById("badgeAkses");
+            var tombol = document.getElementById("aksesDigital");
+            if (d.digital) {
+                badge.textContent = "✔ Tersedia Digital";
+                tombol.hidden = false;
+                tombol.href = encodeURI(d.foto);  // prototipe: membuka berkas gambar sebagai salinan digital
+                tombol.setAttribute("aria-label", "Akses koleksi digital " + d.judul + " (tab baru)");
+            } else {
+                badge.textContent = "Hanya Cetak";
+                badge.className = "badge badge-cetak";
+            }
+
+            // Tabel metadata
+            var meta = [
+                ["Pengarang", d.pengarang],
+                ["Subjek", "Sejarah dan budaya Jawa Tengah"],
+                ["Kode Koleksi", d.kode],
+                ["Bahasa", d.bahasa],
+                ["Tahun", "± " + d.tahun + " (" + d.era + ")"],
+                ["Asal Wilayah", d.wilayah],
+                ["Kondisi Fisik", d.kondisi],
+                ["Jenis Media", d.media],
+                ["Lokasi Simpan", lokasiSimpan],
+                ["Deskripsi", d.desk]
+            ];
+            document.getElementById("meta").innerHTML = meta.map(function (r) {
+                return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>';
+            }).join("");
+
+            // Salin sitasi
+            document.getElementById("salinSitasi").addEventListener("click", function () {
+                var sitasi = d.pengarang + ". (± " + d.tahun + "). " + d.judul + ". " + d.wilayah +
+                    ": PUJANGGA, Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah. Kode " + d.kode + ".";
+                var status = document.getElementById("statusSitasi");
+                (navigator.clipboard ? navigator.clipboard.writeText(sitasi) : Promise.reject())
+                    .then(function () { status.textContent = "Sitasi berhasil disalin."; })
+                    .catch(function () { status.textContent = sitasi; });
+            });
+
+            // Reset filter
+            document.getElementById("resetFilter").addEventListener("click", function () {
+                location.href = "katalog.html";
+            });
+        })();
+    </script>
+</body>
+</html>
