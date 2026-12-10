@@ -1,0 +1,122 @@
+/* auth.css - tampilan halaman Login & Daftar: latar batik kalem + gelembung */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    min-height: 100vh; position: relative; overflow-x: hidden;
+    display: flex; align-items: center; justify-content: center;
+    padding: 28px 16px;
+    font-family: "Work Sans", "Segoe UI", Arial, sans-serif;
+    font-size: 14px; line-height: 1.6; color: #2A2119;
+    background-color: #2E1B0F;
+    /* 2 lapis motif kawung (batik) + sorot cahaya lembut */
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23D9A94F' stroke-opacity='.14' stroke-width='1.2'%3E%3Cellipse cx='40' cy='20' rx='10' ry='20'/%3E%3Cellipse cx='40' cy='60' rx='10' ry='20'/%3E%3Cellipse cx='20' cy='40' rx='20' ry='10'/%3E%3Cellipse cx='60' cy='40' rx='20' ry='10'/%3E%3Ccircle cx='40' cy='40' r='2.5' fill='%23D9A94F' fill-opacity='.16' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23C58A4B' stroke-opacity='.07' stroke-width='1'%3E%3Cellipse cx='40' cy='20' rx='10' ry='20'/%3E%3Cellipse cx='40' cy='60' rx='10' ry='20'/%3E%3Cellipse cx='20' cy='40' rx='20' ry='10'/%3E%3Cellipse cx='60' cy='40' rx='20' ry='10'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 18% 12%, rgba(176, 108, 52, .35), transparent 52%),
+        radial-gradient(circle at 88% 92%, rgba(217, 169, 79, .18), transparent 48%);
+    background-size: 80px 80px, 80px 80px, auto, auto;
+    background-position: 0 0, 40px 40px, 0 0, 0 0;
+}
+
+/* ---------- Gelembung latar ---------- */
+.gelembung-latar { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.gelembung-latar span {
+    position: absolute; display: block; border-radius: 50%;
+    background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, .30), rgba(217, 169, 79, .10) 52%, rgba(255, 255, 255, .03) 72%);
+    border: 1px solid rgba(255, 255, 255, .16);
+    box-shadow: inset -6px -8px 18px rgba(0, 0, 0, .12), 0 8px 24px rgba(0, 0, 0, .12);
+    animation: melayang 18s ease-in-out infinite;
+}
+.gelembung-latar span:nth-child(1) { width: 120px; height: 120px; left: 6%;  top: 12%; animation-duration: 19s; }
+.gelembung-latar span:nth-child(2) { width: 56px;  height: 56px;  left: 22%; top: 70%; animation-duration: 14s; animation-delay: -4s; }
+.gelembung-latar span:nth-child(3) { width: 190px; height: 190px; right: 5%; top: 8%;  animation-duration: 23s; animation-delay: -8s; }
+.gelembung-latar span:nth-child(4) { width: 84px;  height: 84px;  right: 18%; top: 62%; animation-duration: 17s; animation-delay: -2s; }
+.gelembung-latar span:nth-child(5) { width: 36px;  height: 36px;  left: 12%; top: 46%; animation-duration: 12s; animation-delay: -6s; }
+.gelembung-latar span:nth-child(6) { width: 140px; height: 140px; left: 64%; bottom: -40px; animation-duration: 21s; animation-delay: -10s; }
+.gelembung-latar span:nth-child(7) { width: 48px;  height: 48px;  right: 6%; top: 40%; animation-duration: 13s; animation-delay: -3s; }
+@keyframes melayang {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%      { transform: translate(14px, -26px) scale(1.04); }
+    66%      { transform: translate(-12px, -10px) scale(.97); }
+}
+
+/* ---------- Kartu (gelembung besar) ---------- */
+.login-card {
+    position: relative; z-index: 1; width: 100%; max-width: 420px;
+    background: rgba(255, 250, 241, .92);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, .55);
+    border-radius: 36px; padding: 38px 32px 28px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .7);
+}
+/* gelembung kecil yang menempel di sudut kartu */
+.login-card::before, .login-card::after {
+    content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, .9), rgba(217, 169, 79, .35) 60%, rgba(217, 169, 79, .15));
+    border: 1px solid rgba(217, 169, 79, .45);
+}
+.login-card::before { width: 62px; height: 62px; top: -22px; right: 26px; }
+.login-card::after  { width: 34px; height: 34px; bottom: -14px; left: 34px; }
+/* halaman login dibuat polos: tanpa gelembung kecil di sudut kartu */
+.tanpa-gelembung .login-card::before, .tanpa-gelembung .login-card::after { display: none; }
+
+.login-brand { text-align: center; margin-bottom: 22px; }
+.login-logo {
+    width: 84px; height: 84px; margin: 0 auto 12px; border-radius: 50%; overflow: hidden;
+    border: 3px solid #D9A94F; background: #F5EADA; display: grid; place-items: center;
+    box-shadow: 0 0 0 6px rgba(217, 169, 79, .22), 0 10px 22px rgba(58, 36, 21, .25);
+}
+.login-logo img { width: 100%; height: 100%; object-fit: contain; }
+.login-brand h1 { font-family: "Fraunces", Georgia, "Times New Roman", serif; font-size: 26px; font-weight: 600; letter-spacing: 2px; color: #3A2415; }
+.login-brand p  { font-size: 12px; color: #6A5640; }
+
+.login-title { font-family: "Fraunces", Georgia, serif; font-size: 20px; font-weight: 600; color: #3A2415; margin-bottom: 4px; }
+.login-desc  { font-size: 13px; color: #6A5640; margin-bottom: 18px; }
+
+.alert {
+    background: #F8EADB; color: #6E3416; border-left: 4px solid #A8582A; border-radius: 16px;
+    padding: 11px 16px; font-size: 13px; margin-bottom: 16px; word-break: break-word;
+}
+
+/* ---------- Kotak isian berbentuk gelembung ---------- */
+.field { margin-bottom: 16px; }
+.field label { display: block; font-size: 13px; font-weight: 700; color: #3A2415; margin: 0 0 6px 8px; }
+.field input {
+    width: 100%; height: 48px; padding: 0 22px;
+    border: 1.5px solid #E2D2B6; border-radius: 999px;
+    background: rgba(255, 255, 255, .95); color: #2A2119; font-size: 14px;
+    box-shadow: inset 0 2px 5px rgba(58, 36, 21, .06);
+    transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus {
+    outline: none; border-color: #B0602C;
+    box-shadow: 0 0 0 4px rgba(176, 96, 44, .2), inset 0 2px 5px rgba(58, 36, 21, .04);
+}
+.field input.is-error { border-color: #A8582A; background: #FBF1E6; }
+.field-error { display: block; margin: 5px 0 0 12px; font-size: 12px; color: #6E3416; }
+
+.btn-masuk {
+    width: 100%; height: 48px; margin-top: 8px; border: none; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(135deg, #B8692F, #8F4A1F); color: #fff;
+    font-size: 14px; font-weight: 700; letter-spacing: .4px;
+    box-shadow: 0 10px 20px rgba(143, 74, 31, .35);
+    transition: transform .2s, box-shadow .2s;
+}
+.btn-masuk:hover { transform: translateY(-2px); box-shadow: 0 14px 26px rgba(143, 74, 31, .42); }
+.btn-masuk:focus-visible, .login-back a:focus-visible { outline: 3px solid #D9A94F; outline-offset: 3px; }
+.btn-alt { background: transparent; color: #8F4A1F; border: 2px solid #B0602C; box-shadow: none; margin-top: 10px; }
+.btn-alt:hover { background: #B0602C; color: #fff; box-shadow: none; }
+
+.login-back { text-align: center; margin-top: 14px; font-size: 13px; color: #6A5640; }
+.login-back a { color: #8F4A1F; font-weight: 700; text-decoration: none; }
+.login-back a:hover { text-decoration: underline; }
+
+@media (max-width: 480px) {
+    .login-card { padding: 32px 22px 24px; border-radius: 30px; }
+    .gelembung-latar span:nth-child(3) { width: 120px; height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .gelembung-latar span { animation: none; }
+    .btn-masuk, .field input { transition: none; }
+}

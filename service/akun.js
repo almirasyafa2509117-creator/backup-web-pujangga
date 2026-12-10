@@ -11,19 +11,19 @@
     var css = [
         ".akun { position: relative; margin-left: 4px; }",
         ".akun-avatar { width: 40px; height: 40px; padding: 0; border: 2px solid #fff; border-radius: 50%; cursor: pointer;",
-        "  display: grid; place-items: center; background: var(--hijau, #16302B); color: #fff;",
+        "  display: grid; place-items: center; background: var(--hijau, #3A2415); color: #fff;",
         "  font: 700 18px/1 'Work Sans', 'Segoe UI', Arial, sans-serif; text-transform: uppercase; }",
         ".akun-avatar:hover, .akun-avatar[aria-expanded='true'] { box-shadow: 0 0 0 3px rgba(255,255,255,.55); }",
         ".akun-menu { position: absolute; right: 0; top: calc(100% + 12px); z-index: 100; width: 230px;",
-        "  background: var(--putih, #FFFDF8); border: 1px solid var(--border, #CCBA9C); border-radius: 8px;",
+        "  background: var(--putih, #FFFAF1); border: 1px solid var(--border, #D5C2A5); border-radius: 8px;",
         "  box-shadow: 0 14px 30px rgba(0,0,0,.28); overflow: hidden; }",
         ".akun-menu[hidden] { display: none; }",
-        ".akun-info { padding: 14px 16px; background: var(--krem, #F3E7D3); border-bottom: 1px solid var(--border, #CCBA9C); }",
-        ".akun-info small { display: block; color: var(--teks-muda, #5C4E37); font-size: 11px; }",
-        ".akun-info strong { display: block; color: var(--hijau, #16302B); font-size: 15px; overflow-wrap: anywhere; }",
-        ".akun-menu a { display: block; padding: 11px 16px; color: var(--teks, #262524); font-size: 13px; font-weight: 600; text-decoration: none; }",
-        ".akun-menu a:hover { background: var(--krem, #F3E7D3); }",
-        ".akun-menu a.akun-keluar { color: var(--aksen, #A9472E); border-top: 1px solid var(--border-muda, #E0D5C0); }"
+        ".akun-info { padding: 14px 16px; background: var(--krem, #F5EADA); border-bottom: 1px solid var(--border, #D5C2A5); }",
+        ".akun-info small { display: block; color: var(--teks-muda, #6A5640); font-size: 11px; }",
+        ".akun-info strong { display: block; color: var(--hijau, #3A2415); font-size: 15px; overflow-wrap: anywhere; }",
+        ".akun-menu a { display: block; padding: 11px 16px; color: var(--teks, #2A2119); font-size: 13px; font-weight: 600; text-decoration: none; }",
+        ".akun-menu a:hover { background: var(--krem, #F5EADA); }",
+        ".akun-menu a.akun-keluar { color: var(--aksen, #A8582A); border-top: 1px solid var(--border-muda, #E8DCC6); }"
     ].join("\n");
     var gaya = document.createElement("style");
     gaya.textContent = css;

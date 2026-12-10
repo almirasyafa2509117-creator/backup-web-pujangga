@@ -19,22 +19,22 @@ function avatar_css() {
 .akun summary::-webkit-details-marker { display: none; }
 .akun-avatar {
     width: 40px; height: 40px; border-radius: 50%;
-    border: 2px solid #fff; background: var(--hijau, #16302B); color: #fff;
+    border: 2px solid #fff; background: var(--hijau, #3A2415); color: #fff;
     display: flex; align-items: center; justify-content: center;
     font-size: 18px; font-weight: 700; cursor: pointer; user-select: none;
 }
 .akun-avatar:hover, .akun[open] .akun-avatar { box-shadow: 0 0 0 3px rgba(255, 255, 255, .55); }
 .akun-menu {
     position: absolute; right: 0; top: calc(100% + 12px); z-index: 100; width: 230px;
-    background: var(--putih, #FFFDF8); border: 1px solid var(--border, #CCBA9C); border-radius: 8px;
+    background: var(--putih, #FFFAF1); border: 1px solid var(--border, #D5C2A5); border-radius: 8px;
     box-shadow: 0 14px 30px rgba(0, 0, 0, .28); overflow: hidden;
 }
-.akun-info { padding: 14px 16px; background: var(--krem, #F3E7D3); border-bottom: 1px solid var(--border, #CCBA9C); }
-.akun-info small { display: block; color: var(--teks-muda, #5C4E37); font-size: 11px; }
-.akun-info strong { display: block; color: var(--hijau, #16302B); font-size: 15px; overflow-wrap: anywhere; }
-.akun-menu a { display: block; padding: 11px 16px; color: var(--teks, #262524); font-size: 13px; font-weight: 600; }
-.akun-menu a:hover { background: var(--krem, #F3E7D3); text-decoration: none; }
-.akun-menu a.akun-keluar { color: var(--aksen, #A9472E); border-top: 1px solid var(--border-muda, #E0D5C0); }
+.akun-info { padding: 14px 16px; background: var(--krem, #F5EADA); border-bottom: 1px solid var(--border, #D5C2A5); }
+.akun-info small { display: block; color: var(--teks-muda, #6A5640); font-size: 11px; }
+.akun-info strong { display: block; color: var(--hijau, #3A2415); font-size: 15px; overflow-wrap: anywhere; }
+.akun-menu a { display: block; padding: 11px 16px; color: var(--teks, #2A2119); font-size: 13px; font-weight: 600; }
+.akun-menu a:hover { background: var(--krem, #F5EADA); text-decoration: none; }
+.akun-menu a.akun-keluar { color: var(--aksen, #A8582A); border-top: 1px solid var(--border-muda, #E8DCC6); }
 </style>
 CSS;
 }
@@ -85,7 +85,7 @@ if (defined("HANYA_FUNGSI")) { return; }
         </a>
         <div class="header-tools">
             <form class="header-search" action="katalog.html" role="search" aria-label="Pencarian koleksi">
-                <input type="search" name="q" placeholder="Cari judul, pengarang atau kata kunci..." aria-label="Cari koleksi">
+                <input type="search" name="q" placeholder="Cari judul, kategori, atau wilayah..." aria-label="Cari koleksi">
                 <button type="submit">Cari</button>
             </form>
             <?= avatar_html() ?>

@@ -38,7 +38,7 @@ if ($berkas_proses !== null) {
         </a>
         <div class="header-tools">
             <form class="header-search" action="katalog.html" role="search" aria-label="Pencarian koleksi">
-                <input type="search" id="kataKunci" name="q" placeholder="Cari judul, pengarang atau kata kunci..." aria-label="Cari koleksi">
+                <input type="search" id="kataKunci" name="q" placeholder="Cari judul, kategori, atau wilayah..." aria-label="Cari koleksi">
                 <button type="submit">Cari</button>
             </form>
             <div class="header-lang">
@@ -96,7 +96,7 @@ if ($berkas_proses !== null) {
                     <a href="validasi.php?email=<?= urlencode($email_baru) ?>">Periksa status akses koleksi &rarr;</a>
                     <?php endif; ?></p>
                 <?php if ($pesan_error !== ""): ?>
-                <p class="form-sukses" role="alert" style="background:#F8E9DF; color:#7A2F12; border-left:4px solid #A9472E;"><?= htmlspecialchars($pesan_error) ?></p>
+                <p class="form-sukses" role="alert" style="background:#F8EADB; color:#6E3416; border-left:4px solid #A8582A;"><?= htmlspecialchars($pesan_error) ?></p>
                 <?php endif; ?>
 
                 <form action="formulir.html" method="POST" id="formDaftar">
@@ -251,40 +251,7 @@ if ($berkas_proses !== null) {
     </main>
 
     <!-- FOOTER -->
-    <footer class="footer" id="footer">
-        <div class="footer-brand">
-            <div class="footer-logo"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
-            <div>
-                <h2>PUJANGGA</h2>
-                <p>Pustaka Jawa Tengah Gumelar</p>
-            </div>
-        </div>
-        <div class="footer-column">
-            <h3>NAVIGASI</h3>
-            <a href="index.html">Beranda</a>
-            <a href="index.html#tentang">Tentang Kami</a>
-            <a href="index.html#layanan">Layanan</a>
-            <a href="katalog.html">Katalog</a>
-            <a href="formulir.html">Pendaftaran</a>
-        </div>
-        <div class="footer-column">
-            <h3>KONTAK</h3>
-            <a href="https://wa.me/message/7VN3V4EQU7E5D1" target="_blank" rel="noopener" class="phone-link" aria-label="Hubungi kami lewat WhatsApp, 0852 2902 8592 (tab baru)">0852 2902 8592</a>
-        </div>
-        <div class="footer-column footer-location">
-            <h3>LOKASI</h3>
-            <div class="location-card">
-                <div class="location-map">
-                    <iframe src="https://www.google.com/maps?q=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah&output=embed" title="Peta lokasi Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                </div>
-                <a href="https://www.google.com/maps/search/?api=1&query=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah" target="_blank" rel="noopener" class="maps-link">Buka di Maps (tab baru) ↗</a>
-            </div>
-        </div>
-        <div class="footer-column">
-            <h3>HAK CIPTA</h3>
-            <p>© 2026 Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah.</p>
-        </div>
-    </footer>
+    <?php include __DIR__ . "/layout/footer_inti.php"; ?>
 
     <!-- TERJEMAH (Google Translate) -->
     <div id="google_translate_element" class="gt-hidden"></div>

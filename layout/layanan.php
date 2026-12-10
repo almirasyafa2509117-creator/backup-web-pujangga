@@ -78,17 +78,17 @@ foreach ($daftar_koleksi as $i => $k) {
         gap: 10px;
         padding: 14px 0 18px;
         font-size: 14px;
-        color: #5C4E37;
+        color: #6A5640;
     }
 
     .tk-crumb a {
         font-weight: 600;
-        color: #A8431D;
+        color: #9A4B22;
     }
 
     /* Kotak putih */
     .tk-card {
-        background: #FFFDF8;
+        background: #FFFAF1;
         border: 1px solid #DED4C2;
         border-radius: 16px;
         box-shadow: 0 8px 24px rgba(34, 28, 18, 0.08);
@@ -99,12 +99,12 @@ foreach ($daftar_koleksi as $i => $k) {
     .tk-card h2 {
         margin: 0 0 6px;
         font-size: 26px;
-        color: #1F3A3A;
+        color: #3A2415;
     }
 
     .tk-desc {
         margin: 0 0 22px;
-        color: #5C4E37;
+        color: #6A5640;
     }
 
     /* Form */
@@ -123,7 +123,7 @@ foreach ($daftar_koleksi as $i => $k) {
 
     .tk-field label {
         font-weight: 600;
-        color: #1F3A3A;
+        color: #3A2415;
     }
 
     .tk-field input,
@@ -134,7 +134,7 @@ foreach ($daftar_koleksi as $i => $k) {
         padding: 0 14px;
         border: 1px solid #CFC3AF;
         border-radius: 9px;
-        background: #FFFDF8;
+        background: #FFFAF1;
         color: #221C12;
     }
 
@@ -148,14 +148,14 @@ foreach ($daftar_koleksi as $i => $k) {
     /* Kotak hasil */
     .tk-hasil {
         padding: 18px 22px;
-        border-left: 5px solid #1F3A3A;
+        border-left: 5px solid #3A2415;
         border-radius: 10px;
         background: #EAF2EA;
     }
 
     .tk-hasil-lock {
-        border-left-color: #A8431D;
-        background: #F8E9DF;
+        border-left-color: #9A4B22;
+        background: #F8EADB;
     }
 
     .tk-hasil p {
@@ -205,13 +205,13 @@ foreach ($daftar_koleksi as $i => $k) {
         text-align: left;
         vertical-align: middle;
         border: 1px solid #D9CDB8;
-        background: #FFFDF8;
+        background: #FFFAF1;
         color: #221C12;
     }
 
     .tk-table thead th {
         background: #E3D8C6;
-        color: #1F3A3A;
+        color: #3A2415;
         font-weight: 700;
         white-space: nowrap;
     }
@@ -226,13 +226,13 @@ foreach ($daftar_koleksi as $i => $k) {
     }
 
     .tk-table a {
-        color: #A8431D;
+        color: #9A4B22;
         font-weight: 600;
     }
 
     .tk-table .tk-total td {
         background: #F3EAD9;
-        color: #1F3A3A;
+        color: #3A2415;
         font-weight: 700;
     }
 
@@ -240,8 +240,8 @@ foreach ($daftar_koleksi as $i => $k) {
         margin: 22px 0 0;
         padding: 16px 20px;
         background: #F3EAD9;
-        color: #5C4E37;
-        border-left: 4px solid #A8431D;
+        color: #6A5640;
+        border-left: 4px solid #9A4B22;
         border-radius: 8px;
         font-size: 15px;
     }

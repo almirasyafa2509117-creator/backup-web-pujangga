@@ -11,7 +11,11 @@ try {
     $db = mysqli_connect($hostname, $username, $password, $database_name);
     mysqli_set_charset($db, "utf8mb4");
 } catch (mysqli_sql_exception $e) {
-    die("Koneksi basis data gagal: " . $e->getMessage());
+    if (defined("DB_LUNAK")) {
+        $db = null;   // halaman publik tetap tampil, tanpa data koleksi
+    } else {
+        die("Koneksi basis data gagal: " . $e->getMessage());
+    }
 }
 
 /**

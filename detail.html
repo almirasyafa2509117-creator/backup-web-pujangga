@@ -1,10 +1,21 @@
-<?php define("HANYA_FUNGSI", true); require_once "layout/header.php"; ?>
+<?php
+define("HANYA_FUNGSI", true);
+define("DB_LUNAK", true);                 // halaman publik tetap tampil walau database bermasalah
+require_once "layout/header.php";
+include "service/database.php";
+include "service/koleksi.php";
+siapkan_kolom_koleksi($db);
+
+$k = ambil_koleksi($db, (int) ($_GET["id"] ?? 0));   // satu koleksi dari database
+if (!$k) { http_response_code(404); }
+$judul_koleksi = $k ? $k["judul_koleksi"] : "Koleksi tidak ditemukan";
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Detail Koleksi - PUJANGGA</title>
+    <title><?= e($judul_koleksi) ?> - PUJANGGA</title>
     <link rel="stylesheet" href="style.css?v=<?= @filemtime(__DIR__ . '/style.css') ?>">
     <script src="tema.js?v=<?= @filemtime(__DIR__ . '/tema.js') ?>"></script>
     <?= avatar_css() ?>
@@ -23,7 +34,7 @@
         </a>
         <div class="header-tools">
             <form class="header-search" action="katalog.html" role="search" aria-label="Pencarian koleksi">
-                <input type="search" id="kataKunci" name="q" placeholder="Cari judul, pengarang atau kata kunci..." aria-label="Cari koleksi">
+                <input type="search" id="kataKunci" name="q" placeholder="Cari judul, kategori, atau wilayah..." aria-label="Cari koleksi">
                 <button type="submit">Cari</button>
             </form>
             <div class="header-lang">
@@ -65,120 +76,77 @@
 
     <main id="konten">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-            <a href="index.html">Beranda</a> › <a href="katalog.html">Katalog</a> › <span id="crumb" aria-current="page">Detail</span>
+            <a href="index.html">Beranda</a> › <a href="katalog.html">Katalog</a> › <span id="crumb" aria-current="page"><?= e($judul_koleksi) ?></span>
         </nav>
 
         <div class="detail-layout">
-            <!-- FILTER KOLEKSI -->
-            <aside class="sidebar" aria-label="Filter koleksi">
-                <form action="katalog.html" id="formFilter">
-                    <div class="sidebar-heading"><span>FILTER</span><h2>Filter Koleksi</h2></div>
-
-                    <fieldset class="filter-group">
-                        <legend>Kategori</legend>
-                        <label><input type="checkbox" name="kategori" value="buku-langka"><span>Buku Langka</span></label>
-                        <label><input type="checkbox" name="kategori" value="naskah-kuno"><span>Naskah Kuno</span></label>
-                        <label><input type="checkbox" name="kategori" value="surat-kabar"><span>Surat Kabar</span></label>
-                        <label><input type="checkbox" name="kategori" value="arsip-sejarah"><span>Arsip Sejarah</span></label>
-                    </fieldset>
-
-                    <div class="filter-group">
-                        <h3><label for="fEra">Era</label></h3>
-                        <select class="filter-select" id="fEra" name="era">
-                            <option value="">Semua Era</option>
-                            <option value="18">Abad ke-18</option>
-                            <option value="19">Abad ke-19</option>
-                            <option value="20">Abad ke-20</option>
-                        </select>
-                        <p class="filter-note">Atau rentang tahun:</p>
-                        <div class="year-range">
-                            <input type="number" id="fDari" name="dari" placeholder="Dari" min="1500" max="2026" aria-label="Tahun awal">
-                            <span aria-hidden="true">-</span>
-                            <input type="number" id="fSampai" name="sampai" placeholder="Sampai" min="1500" max="2026" aria-label="Tahun akhir">
-                        </div>
-                    </div>
-
-                    <div class="filter-group">
-                        <h3><label for="fLokasi">Lokasi (Asal Wilayah)</label></h3>
-                        <select class="filter-select" id="fLokasi" name="lokasi">
-                            <option value="">Semua Lokasi</option>
-                            <option value="semarang">Semarang</option>
-                            <option value="surakarta">Surakarta</option>
-                            <option value="magelang">Magelang</option>
-                            <option value="kudus">Kudus</option>
-                        </select>
-                    </div>
-
-                    <fieldset class="filter-group">
-                        <legend>Jenis Media</legend>
-                        <label><input type="checkbox" name="media" value="digital"><span>Digital</span></label>
-                        <label><input type="checkbox" name="media" value="cetak"><span>Cetak</span></label>
-                    </fieldset>
-
-                    <button type="submit" class="apply-button">Terapkan Filter</button>
-                    <button type="button" class="reset-button" id="resetFilter">Reset Filter</button>
-                </form>
-            </aside>
-
+            <?php if ($k):
+                $kat     = $k["kategori_koleksi"];
+                $media   = $k["media"] ?? "digital";
+                $digital = ada_digital($media);
+                $foto    = url_foto($k);          // null bila belum ada foto -> tampil sampul PUJANGGA
+                $kosong  = "Belum dicatat";
+                $baris   = [
+                    ["Nomor Inventaris", $k["nomor_inventaris"]],
+                    ["Kategori", $kat],
+                    ["Tahun Perolehan", $k["tahun_perolehan"] ?: $kosong],
+                    ["Asal Wilayah", $k["wilayah"] ?: $kosong],
+                    ["Jenis Media", label_media($media)],
+                    ["Lokasi Simpan", "Dinas Kearsipan dan Perpustakaan Prov. Jawa Tengah"],
+                    ["Deskripsi", trim((string) $k["deskripsi"]) !== "" ? $k["deskripsi"] : $kosong],
+                ];
+                $sitasi = "PUJANGGA. " . ($k["tahun_perolehan"] ? "(" . $k["tahun_perolehan"] . "). " : "")
+                        . $k["judul_koleksi"] . ". " . $kat . ". "
+                        . ($k["wilayah"] ? $k["wilayah"] . ": " : "")
+                        . "Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah. No. inventaris " . $k["nomor_inventaris"] . ".";
+            ?>
             <!-- DETAIL KOLEKSI -->
             <section class="detail" aria-labelledby="judul">
-                <div class="detail-media"><img id="foto" src="" alt=""></div>
+                <div class="detail-media">
+                    <?php if ($foto): ?>
+                    <img src="<?= e($foto) ?>" alt="Foto koleksi <?= e($k['judul_koleksi']) ?>">
+                    <?php else: ?>
+                    <div class="sampul-wadah"><?= sampul_html($k['judul_koleksi']) ?></div>
+                    <?php endif; ?>
+                </div>
                 <div class="detail-info">
-                    <p class="section-label" id="jenis"></p>
-                    <h2 id="judul"></h2>
-                    <p class="badge badge-digital" id="badgeAkses"></p>
+                    <p class="section-label"><?= e($kat) ?></p>
+                    <h2 id="judul"><?= e($k['judul_koleksi']) ?></h2>
+                    <p class="badge <?= $digital ? 'badge-digital' : 'badge-cetak' ?>"><?= $digital ? '✔ Tersedia Digital' : 'Hanya Cetak' ?></p>
                     <table class="meta-table">
-                        <caption class="sr-only">Rincian metadata koleksi</caption>
-                        <tbody id="meta"></tbody>
+                        <caption class="sr-only">Rincian informasi koleksi</caption>
+                        <tbody>
+                            <?php foreach ($baris as $r): ?>
+                            <tr><th scope="row"><?= e($r[0]) ?></th><td><?= e($r[1]) ?></td></tr>
+                            <?php endforeach; ?>
+                        </tbody>
                     </table>
-                    <noscript><p>Aktifkan JavaScript untuk melihat metadata koleksi.</p></noscript>
                     <div class="back-buttons">
-                        <a href="#" class="btn-akses" id="aksesDigital" hidden target="_blank" rel="noopener">Akses Koleksi Digital</a>
-                        <button type="button" class="btn-cite" id="salinSitasi">Salin Sitasi</button>
+                        <?php if ($digital && $foto): ?>
+                        <a href="<?= e($foto) ?>" class="btn-akses" target="_blank" rel="noopener" aria-label="Akses koleksi digital <?= e($k['judul_koleksi']) ?> (tab baru)">Akses Koleksi Digital</a>
+                        <?php endif; ?>
+                        <button type="button" class="btn-cite" id="salinSitasi" data-sitasi="<?= e($sitasi) ?>">Salin Sitasi</button>
                         <a href="katalog.html" class="btn-back">← Kembali ke Katalog</a>
                         <a href="index.html" class="btn-home">Beranda</a>
                     </div>
                     <p class="cite-status" id="statusSitasi" role="status" aria-live="polite"></p>
                 </div>
             </section>
+            <?php else: ?>
+            <section class="kosong" style="padding:48px 24px;">
+                <h2>Koleksi tidak ditemukan</h2>
+                <p>Koleksi yang Anda cari mungkin sudah dihapus atau alamatnya salah.</p>
+                <div class="back-buttons" style="justify-content:center; margin-top:16px;">
+                    <a href="katalog.html" class="btn-back">← Kembali ke Katalog</a>
+                    <a href="index.html" class="btn-home">Beranda</a>
+                </div>
+            </section>
+            <?php endif; ?>
         </div>
     </main>
 
     <!-- FOOTER -->
-    <footer class="footer" id="footer">
-        <div class="footer-brand">
-            <div class="footer-logo"><img src="logo.jpg" alt="Logo PUJANGGA"></div>
-            <div>
-                <h2>PUJANGGA</h2>
-                <p>Pustaka Jawa Tengah Gumelar</p>
-            </div>
-        </div>
-        <div class="footer-column">
-            <h3>NAVIGASI</h3>
-            <a href="index.html">Beranda</a>
-            <a href="index.html#tentang">Tentang Kami</a>
-            <a href="index.html#layanan">Layanan</a>
-            <a href="katalog.html">Katalog</a>
-            <a href="formulir.html">Pendaftaran</a>
-        </div>
-        <div class="footer-column">
-            <h3>KONTAK</h3>
-            <a href="https://wa.me/message/7VN3V4EQU7E5D1" target="_blank" rel="noopener" class="phone-link" aria-label="Hubungi kami lewat WhatsApp, 0852 2902 8592 (tab baru)">0852 2902 8592</a>
-        </div>
-        <div class="footer-column footer-location">
-            <h3>LOKASI</h3>
-            <div class="location-card">
-                <div class="location-map">
-                    <iframe src="https://www.google.com/maps?q=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah&output=embed" title="Peta lokasi Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                </div>
-                <a href="https://www.google.com/maps/search/?api=1&query=Dinas+Kearsipan+dan+Perpustakaan+Provinsi+Jawa+Tengah" target="_blank" rel="noopener" class="maps-link">Buka di Maps (tab baru) ↗</a>
-            </div>
-        </div>
-        <div class="footer-column">
-            <h3>HAK CIPTA</h3>
-            <p>© 2026 Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah.</p>
-        </div>
-    </footer>
+    <?php include __DIR__ . "/layout/footer_inti.php"; ?>
 
     <!-- TERJEMAH (Google Translate) -->
     <div id="google_translate_element" class="gt-hidden"></div>
@@ -196,74 +164,20 @@
     </script>
     <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
+    <?php if ($k): ?>
     <script>
+        // Salin sitasi
         (function () {
-            var lokasiSimpan = "Dinas Kearsipan dan Perpustakaan Prov. Jawa Tengah";
-
-            // Data contoh: ganti dengan data asli koleksi
-            var data = {
-                1: {foto: "buku lama.jpg", jenis: "Buku Langka", judul: "Buku Langka", pengarang: "Anonim", tahun: 1880, era: "Abad ke-19", wilayah: "Semarang", kode: "BL-001", bahasa: "Jawa / Indonesia", kondisi: "Baik", media: "Cetak & Digital", digital: true, desk: "Buku langka dan bersejarah."},
-                2: {foto: "naskah kuno.jpg", jenis: "Naskah Kuno", judul: "Naskah Kuno", pengarang: "Anonim", tahun: 1790, era: "Abad ke-18", wilayah: "Surakarta", kode: "NK-001", bahasa: "Jawa Kuno", kondisi: "Rapuh", media: "Digital", digital: true, desk: "Naskah kuno dari wilayah Jawa Tengah."},
-                3: {foto: "surat kabar lama.jpg", jenis: "Surat Kabar", judul: "Surat Kabar Lama", pengarang: "Redaksi", tahun: 1935, era: "Abad ke-20", wilayah: "Semarang", kode: "SK-001", bahasa: "Indonesia / Belanda", kondisi: "Cukup", media: "Cetak & Digital", digital: true, desk: "Surat kabar bersejarah."},
-                4: {foto: "arsip sejarah.jpg", jenis: "Arsip Sejarah", judul: "Arsip Sejarah", pengarang: "Instansi pencipta", tahun: 1950, era: "Abad ke-20", wilayah: "Magelang", kode: "AS-001", bahasa: "Indonesia", kondisi: "Baik", media: "Digital", digital: true, desk: "Arsip dan dokumen bersejarah Jawa Tengah."}
-            };
-
-            var id = new URLSearchParams(location.search).get("id");
-            var d = data[id] || data[1];
-
-            // Judul, foto, dan breadcrumb
-            document.title = d.judul + " - PUJANGGA";
-            document.getElementById("foto").src = d.foto;
-            document.getElementById("foto").alt = "Foto koleksi " + d.judul;
-            document.getElementById("jenis").textContent = d.jenis;
-            document.getElementById("judul").textContent = d.judul;
-            document.getElementById("crumb").textContent = d.judul;
-
-            // Badge dan tombol akses digital
-            var badge = document.getElementById("badgeAkses");
-            var tombol = document.getElementById("aksesDigital");
-            if (d.digital) {
-                badge.textContent = "✔ Tersedia Digital";
-                tombol.hidden = false;
-                tombol.href = encodeURI(d.foto);  // prototipe: membuka berkas gambar sebagai salinan digital
-                tombol.setAttribute("aria-label", "Akses koleksi digital " + d.judul + " (tab baru)");
-            } else {
-                badge.textContent = "Hanya Cetak";
-                badge.className = "badge badge-cetak";
-            }
-
-            // Tabel metadata
-            var meta = [
-                ["Pengarang", d.pengarang],
-                ["Subjek", "Sejarah dan budaya Jawa Tengah"],
-                ["Kode Koleksi", d.kode],
-                ["Bahasa", d.bahasa],
-                ["Tahun", "± " + d.tahun + " (" + d.era + ")"],
-                ["Asal Wilayah", d.wilayah],
-                ["Kondisi Fisik", d.kondisi],
-                ["Jenis Media", d.media],
-                ["Lokasi Simpan", lokasiSimpan],
-                ["Deskripsi", d.desk]
-            ];
-            document.getElementById("meta").innerHTML = meta.map(function (r) {
-                return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>';
-            }).join("");
-
-            // Salin sitasi
-            document.getElementById("salinSitasi").addEventListener("click", function () {
-                var sitasi = d.pengarang + ". (± " + d.tahun + "). " + d.judul + ". " + d.wilayah +
-                    ": PUJANGGA, Dinas Kearsipan dan Perpustakaan Provinsi Jawa Tengah. Kode " + d.kode + ".";
-                var status = document.getElementById("statusSitasi");
+            var tombol = document.getElementById("salinSitasi");
+            var sitasi = tombol.getAttribute("data-sitasi");
+            var status = document.getElementById("statusSitasi");
+            tombol.addEventListener("click", function () {
                 (navigator.clipboard ? navigator.clipboard.writeText(sitasi) : Promise.reject())
                     .then(function () { status.textContent = "Sitasi berhasil disalin."; })
                     .catch(function () { status.textContent = sitasi; });
             });
-
-            // Reset filter
-            document.getElementById("resetFilter").addEventListener("click", function () {
-                location.href = "katalog.html";
-            });
         })();
     </script>
+    <?php endif; ?>
 </body>
 </html>

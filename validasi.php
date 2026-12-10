@@ -39,13 +39,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" || isset($_GET["email"])) {
     }
 }
 
-// Data koleksi (sesuai data di detail.html)
-$daftar_koleksi = [
-    ["judul" => "Buku Langka",      "kode" => "BL-001", "media" => "Cetak & Digital", "ada_cetak" => true,  "foto" => "buku lama.jpg"],
-    ["judul" => "Naskah Kuno",      "kode" => "NK-001", "media" => "Digital",         "ada_cetak" => false, "foto" => "naskah kuno.jpg"],
-    ["judul" => "Surat Kabar Lama", "kode" => "SK-001", "media" => "Cetak & Digital", "ada_cetak" => true,  "foto" => "surat kabar lama.jpg"],
-    ["judul" => "Arsip Sejarah",    "kode" => "AS-001", "media" => "Digital",         "ada_cetak" => false, "foto" => "arsip sejarah.jpg"],
-];
+// Data koleksi diambil dari database (otomatis ikut bertambah saat admin menambah koleksi)
+define("DB_LUNAK", true);
+include_once "service/database.php";
+include_once "service/koleksi.php";
+siapkan_kolom_koleksi($db);
+$daftar_koleksi = [];
+foreach (cari_koleksi($db) as $r) {
+    $media = $r["media"] ?? "digital";
+    $daftar_koleksi[] = [
+        "judul"     => e($r["judul_koleksi"]),
+        "kode"      => e($r["nomor_inventaris"]),
+        "media"     => e(label_media($media)),
+        "ada_cetak" => in_array($media, ["cetak", "cetak-digital"], true),
+        "foto"      => url_foto($r) ?: "logo.jpg",
+    ];
+}
 
 // ===== SELECTION: status pengunjung =====
 if ($status_anggota === "terdaftar") {
@@ -142,6 +151,9 @@ foreach ($daftar_koleksi as $k) {
                     </tr>
                 </thead>
                 <tbody>
+                <?php if (!$hasil_koleksi): ?>
+                    <tr><td colspan="5">Belum ada data koleksi.</td></tr>
+                <?php endif; ?>
                 <?php foreach ($hasil_koleksi as $i => $k): ?>
                     <tr>
                         <td class="ak-td-no"><?= $i + 1 ?></td>

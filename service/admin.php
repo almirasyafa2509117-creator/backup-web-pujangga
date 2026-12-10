@@ -12,12 +12,12 @@ if (!adalah_admin()) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Akses Ditolak - PUJANGGA</title>
     <style>
-        body { font-family: "Segoe UI", Arial, sans-serif; background: #16302B; min-height: 100vh; margin: 0;
+        body { font-family: "Segoe UI", Arial, sans-serif; background: #3A2415; min-height: 100vh; margin: 0;
                display: flex; align-items: center; justify-content: center; padding: 16px; }
-        .kotak { background: #FFFDF8; border-top: 5px solid #A9472E; border-radius: 10px; padding: 30px; max-width: 420px; text-align: center; }
-        h1 { color: #16302B; font-size: 22px; margin: 0 0 8px; }
-        p { color: #5C4E37; line-height: 1.6; }
-        a { color: #A9472E; font-weight: 700; }
+        .kotak { background: #FFFAF1; border-top: 5px solid #A8582A; border-radius: 10px; padding: 30px; max-width: 420px; text-align: center; }
+        h1 { color: #3A2415; font-size: 22px; margin: 0 0 8px; }
+        p { color: #6A5640; line-height: 1.6; }
+        a { color: #A8582A; font-weight: 700; }
     </style>
 </head>
 <body>

@@ -2,6 +2,8 @@
 // katalog.php - CONTROLLER + VIEW: menampilkan data koleksi dari MySQL (READ) + pencarian
 include "service/auth.php";      // session_start() + cek login
 include "service/database.php";  // koneksi terpusat ($db)
+include "service/koleksi.php";   // fungsi bantu koleksi
+siapkan_kolom_koleksi($db);      // pastikan kolom wilayah/deskripsi/media ada
 $admin = adalah_admin();         // hanya admin yang boleh tambah/edit/hapus
 
 $daftar_pesan = [
@@ -16,20 +18,8 @@ $info   = $daftar_pesan[$status] ?? null;
 // Kata kunci pencarian (dibersihkan dari tag HTML, dikirim ke SQL lewat prepared statement)
 $q = trim(strip_tags($_GET["q"] ?? ""));
 
-$sql = "SELECT nomor_inventaris, judul_koleksi, tahun_perolehan, kategori_koleksi FROM koleksi";
-if ($q !== "") {
-    $sql .= " WHERE judul_koleksi LIKE ? OR nomor_inventaris LIKE ? ORDER BY nomor_inventaris";
-    $stmt = mysqli_prepare($db, $sql);
-    $like = "%" . $q . "%";
-    mysqli_stmt_bind_param($stmt, "ss", $like, $like);
-} else {
-    $sql .= " ORDER BY nomor_inventaris";
-    $stmt = mysqli_prepare($db, $sql);
-}
-mysqli_stmt_execute($stmt);
-$hasil = mysqli_stmt_get_result($stmt);
-$baris = mysqli_fetch_all($hasil, MYSQLI_ASSOC);
-mysqli_stmt_close($stmt);
+// Pencarian memakai fungsi yang sama dengan Beranda dan Katalog (koleksi terbaru tampil paling atas)
+$baris = cari_koleksi($db, ["q" => $q]);
 
 $judul_halaman = "Data Koleksi";
 $halaman_aktif = "data";
@@ -55,7 +45,7 @@ include "layout/header.php";
     <section class="ak-card" aria-labelledby="judulTabel">
         <h3 class="ak-card-title" id="judulTabel">Tabel Koleksi</h3>
         <form method="GET" action="katalog.php" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-            <input type="search" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Cari judul / nomor inventaris" aria-label="Cari koleksi" style="flex:1; min-width:200px; height:40px; padding:0 12px;">
+            <input type="search" name="q" value="<?= htmlspecialchars($q) ?>" placeholder="Cari judul, kategori, wilayah, tahun, atau nomor inventaris" aria-label="Cari koleksi" style="flex:1; min-width:200px; height:40px; padding:0 12px;">
             <button type="submit" class="ak-btn">Cari</button>
             <?php if ($admin): ?>
             <a href="tambah_koleksi.php" class="ak-btn" style="display:inline-flex; align-items:center; text-decoration:none;">+ Tambah Koleksi</a>
@@ -71,12 +61,14 @@ include "layout/header.php";
                         <th scope="col">Judul Koleksi</th>
                         <th scope="col">Kategori</th>
                         <th scope="col">Tahun</th>
+                        <th scope="col">Wilayah</th>
+                        <th scope="col">Media</th>
                         <?php if ($admin): ?><th scope="col">Aksi</th><?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
                 <?php if (!$baris): ?>
-                    <tr><td colspan="<?= $admin ? 6 : 5 ?>">Tidak ada data koleksi<?= $q !== "" ? " yang cocok dengan kata kunci" : "" ?>.</td></tr>
+                    <tr><td colspan="<?= $admin ? 8 : 7 ?>">Tidak ada data koleksi<?= $q !== "" ? " yang cocok dengan kata kunci" : "" ?>.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($baris as $i => $k): ?>
                     <tr>
@@ -85,12 +77,14 @@ include "layout/header.php";
                         <td><?= htmlspecialchars($k["judul_koleksi"]) ?></td>
                         <td><?= htmlspecialchars($k["kategori_koleksi"] ?? "-") ?></td>
                         <td><?= htmlspecialchars($k["tahun_perolehan"] ?? "-") ?></td>
+                        <td><?= htmlspecialchars($k["wilayah"] ?: "-") ?></td>
+                        <td><?= htmlspecialchars(label_media($k["media"] ?? "digital")) ?></td>
                         <?php if ($admin): ?>
                         <td>
                             <a href="edit_koleksi.php?no=<?= urlencode($k["nomor_inventaris"]) ?>">Edit</a>
                             <form action="hapus_koleksi.php" method="POST" style="display:inline;" onsubmit="return confirm('Hapus koleksi ini?');">
                                 <input type="hidden" name="nomor_inventaris" value="<?= htmlspecialchars($k["nomor_inventaris"]) ?>">
-                                <button type="submit" style="background:none; border:none; color:#A9472E; font-weight:700; cursor:pointer;">Hapus</button>
+                                <button type="submit" style="background:none; border:none; color:#A8582A; font-weight:700; cursor:pointer;">Hapus</button>
                             </form>
                         </td>
                         <?php endif; ?>
@@ -99,7 +93,7 @@ include "layout/header.php";
                 </tbody>
             </table>
         </div>
-        <p class="ak-note">Total: <?= count($baris) ?> koleksi.</p>
+        <p class="ak-note">Total: <?= count($baris) ?> koleksi. Koleksi yang ditambah di sini otomatis tampil di <a href="index.html">Beranda</a> dan <a href="katalog.html">Katalog</a>.</p>
     </section>
 </main>
 

@@ -64,87 +64,12 @@ if (!$sudah_login && $_SERVER["REQUEST_METHOD"] === "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masuk Petugas - PUJANGGA</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px 16px;
-            font-family: "Work Sans", "Segoe UI", Arial, sans-serif;
-            font-size: 14px;
-            line-height: 1.6;
-            color: #262524;
-            background: #16302B;
-        }
-
-        .login-card {
-            width: 100%;
-            max-width: 400px;
-            background: #FFFDF8;
-            border-top: 5px solid #A9472E;
-            border-radius: 10px;
-            padding: 34px 30px 28px;
-            box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
-        }
-
-        .login-brand { text-align: center; margin-bottom: 24px; }
-        .login-logo {
-            width: 76px; height: 76px; margin: 0 auto 12px;
-            border-radius: 50%; overflow: hidden;
-            border: 3px solid #A9472E; background: #F3E7D3;
-            display: grid; place-items: center;
-        }
-        .login-logo img { width: 100%; height: 100%; object-fit: contain; }
-        .login-brand h1 { font-size: 24px; letter-spacing: 1px; color: #16302B; }
-        .login-brand p  { font-size: 12px; color: #5C4E37; }
-
-        .login-title { font-size: 18px; color: #16302B; margin-bottom: 4px; }
-        .login-desc  { font-size: 13px; color: #5C4E37; margin-bottom: 18px; }
-
-        .alert {
-            background: #F8E9DF; color: #7A2F12;
-            border-left: 4px solid #A9472E; border-radius: 6px;
-            padding: 10px 12px; font-size: 13px; margin-bottom: 16px;
-            word-break: break-word;
-        }
-
-        .field { margin-bottom: 16px; }
-        .field label {
-            display: block; font-size: 13px; font-weight: 700;
-            color: #16302B; margin-bottom: 6px;
-        }
-        .field input {
-            width: 100%; height: 44px; padding: 0 12px;
-            border: 1px solid #CCBA9C; border-radius: 6px;
-            background: #fff; color: #262524; font-size: 14px;
-        }
-        .field input:focus {
-            outline: 3px solid rgba(169, 71, 46, .3);
-            border-color: #A9472E;
-        }
-        .field input.is-error { border-color: #A9472E; background: #FDF3EE; }
-        .field-error { display: block; margin-top: 5px; font-size: 12px; color: #7A2F12; }
-
-        .btn-masuk {
-            width: 100%; height: 46px; margin-top: 6px;
-            border: none; border-radius: 6px; cursor: pointer;
-            background: #A9472E; color: #fff;
-            font-size: 14px; font-weight: 700; letter-spacing: .3px;
-            transition: background .2s;
-        }
-        .btn-masuk:hover { background: #8C3A25; }
-        .btn-alt { background: transparent; color: #A9472E; border: 2px solid #A9472E; }
-        .btn-alt:hover { background: #A9472E; color: #fff; }
-
-        .login-back { text-align: center; margin-top: 14px; font-size: 13px; }
-        .login-back a { color: #A9472E; font-weight: 700; text-decoration: none; }
-        .login-back a:hover { text-decoration: underline; }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Work+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="auth.css?v=<?= @filemtime(__DIR__ . '/auth.css') ?>">
 </head>
-<body>
+<body class="tanpa-gelembung">
     <main class="login-card">
         <div class="login-brand">
             <div class="login-logo">
@@ -167,7 +92,7 @@ if (!$sudah_login && $_SERVER["REQUEST_METHOD"] === "POST") {
             <p class="login-desc">Masuk untuk mengelola data koleksi.</p>
 
             <?php if ($info_daftar): ?>
-                <div class="alert" role="status" style="background:#E7F0E8; color:#16302B; border-left-color:#3F7D58;">Pendaftaran berhasil. Silakan masuk.</div>
+                <div class="alert" role="status" style="background:#E7F0E8; color:#3A2415; border-left-color:#3F7D58;">Pendaftaran berhasil. Silakan masuk.</div>
             <?php endif; ?>
             <?php if ($error_sistem !== ""): ?>
                 <div class="alert" role="alert"><?= htmlspecialchars($error_sistem) ?></div>

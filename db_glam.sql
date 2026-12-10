@@ -205,6 +205,23 @@ ALTER TABLE `users`
 --
 ALTER TABLE `koleksi`
   ADD CONSTRAINT `fk_koleksi_kategori` FOREIGN KEY (`id_kategori_fk`) REFERENCES `kategori` (`id_kategori`);
+-- Kolom tambahan koleksi (dipakai Beranda, Katalog, dan Detail).
+-- Catatan: kolom ini juga dibuat otomatis oleh aplikasi bila belum ada.
+ALTER TABLE `koleksi`
+  ADD COLUMN IF NOT EXISTS `wilayah` varchar(40) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `deskripsi` varchar(255) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `media` varchar(20) NOT NULL DEFAULT 'digital',
+  ADD COLUMN IF NOT EXISTS `foto` varchar(120) DEFAULT NULL;
+
+UPDATE `koleksi` SET `wilayah`='Semarang',  `media`='cetak-digital', `deskripsi`='Buku langka dan bersejarah.' WHERE `nomor_inventaris`='PJG-BL-001';
+UPDATE `koleksi` SET `wilayah`='Surakarta', `media`='digital',       `deskripsi`='Naskah kuno dari berbagai wilayah Jawa Tengah.' WHERE `nomor_inventaris`='PJG-NK-001';
+UPDATE `koleksi` SET `wilayah`='Semarang',  `media`='cetak-digital', `deskripsi`='Surat kabar bersejarah.' WHERE `nomor_inventaris`='PJG-SK-001';
+UPDATE `koleksi` SET `wilayah`='Magelang',  `media`='digital',       `deskripsi`='Arsip dan dokumen bersejarah Jawa Tengah.' WHERE `nomor_inventaris`='PJG-AS-001';
+UPDATE `koleksi` SET `foto`='buku lama.jpg' WHERE `nomor_inventaris`='PJG-BL-001' AND `foto` IS NULL;
+UPDATE `koleksi` SET `foto`='naskah kuno.jpg' WHERE `nomor_inventaris`='PJG-NK-001' AND `foto` IS NULL;
+UPDATE `koleksi` SET `foto`='surat kabar lama.jpg' WHERE `nomor_inventaris`='PJG-SK-001' AND `foto` IS NULL;
+UPDATE `koleksi` SET `foto`='arsip sejarah.jpg' WHERE `nomor_inventaris`='PJG-AS-001' AND `foto` IS NULL;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
